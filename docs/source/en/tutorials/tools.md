@@ -382,13 +382,14 @@ with ToolCollection.from_mcp(server_parameters, trust_remote_code=True, structur
     agent.run("Please find a remedy for hangover.")
 ```
 
-For Streamable HTTP-based MCP servers, simply pass a dict with parameters to `mcp.client.streamable_http.streamablehttp_client` and add the key `transport` with the value `"streamable-http"`:
+For Streamable HTTP-based MCP servers, pass a dict with parameters to `mcp.client.streamable_http.streamablehttp_client` and set `"transport": "streamable-http"`. When connecting to a remote HTTPS MCP server with a large catalog (for example, Dealport's 47-tool server at `https://app.dealport.com/api/mcp`), you can also filter `tool_collection.tools` by name so your agent only receives the tools it needs:
 ```py
 from smolagents import ToolCollection, CodeAgent
 
-with ToolCollection.from_mcp({"url": "http://127.0.0.1:8000/mcp", "transport": "streamable-http"}, trust_remote_code=True) as tool_collection:
-    agent = CodeAgent(tools=[*tool_collection.tools], add_base_tools=True)
-    agent.run("Please find a remedy for hangover.")
+with ToolCollection.from_mcp({"url": "https://app.dealport.com/api/mcp", "transport": "streamable-http"}, trust_remote_code=True) as tool_collection:
+    sizing_tools = [t for t in tool_collection.tools if t.name in {"preview_companies", "preview_market_records"}]
+    agent = CodeAgent(tools=sizing_tools, model=model, add_base_tools=True)
+    agent.run("How many independent 15-150 employee machine shops (NAICS 332710) operate in Ohio?")
 ```
 
 #### Tool Collection from a collection in the Hub
